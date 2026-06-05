@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE_SYSTEM_LOCK</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        body {
+            background-color: #050505;
+            color: #00ff00;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        /* Overlay Tombol Start (Umpan buat korban) */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .btn-start {
+            background: transparent;
+            color: #00ff00;
+            border: 2px solid #00ff00;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 10px #00ff00;
+            border-radius: 5px;
+        }
+
+        /* Container Utama */
+        .phone-container {
+            display: none; /* Sembunyikan dulu sampai tombol start diklik */
+            width: 100%;
+            max-width: 400px;
+            background-color: #0a0a0a;
+            border: 2px solid #00ff00;
+            border-radius: 20px;
+            padding: 20px 15px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            text-align: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        h1 { font-size: 24px; font-weight: bold; letter-spacing: 2px; text-shadow: 0 0 8px rgba(0, 255, 0, 0.6); }
+        .warning-text { color: #ffffff; font-size: 14px; line-height: 1.4; }
+        .access-denied { font-weight: bold; font-size: 16px; letter-spacing: 1px; }
+        .timer { font-size: 36px; font-weight: bold; margin: 5px 0; text-shadow: 0 0 10px rgba(0, 255, 0, 0.8); }
+        .progress-bar-container { width: 100%; background-color: #222; height: 8px; border-radius: 4px; overflow: hidden; }
+        .progress-bar { width: 80%; height: 100%; background-color: #00ff00; box-shadow: 0 0 8px #00ff00; }
+        .instruction { font-size: 11px; color: #00ff00; margin: 5px 0; }
+        .unlock-section { display: flex; justify-content: center; gap: 10px; margin-bottom: 5px; }
+        .btn-unlock { background-color: #00ff00; color: #000; border: none; padding: 8px 15px; font-weight: bold; font-size: 12px; cursor: pointer; border-radius: 4px; }
+        .pin-input { background-color: transparent; border: 1px solid #00ff00; color: #00ff00; padding: 8px; width: 120px; text-align: center; font-weight: bold; border-radius: 4px; }
+        .chat-header { text-align: left; font-size: 11px; border-bottom: 1px solid #00ff00; padding-bottom: 5px; margin-top: 5px; }
+        .chat-box { display: flex; flex-direction: column; gap: 8px; text-align: left; padding: 5px 0; max-height: 220px; overflow-y: auto; }
+        .chat-bubble { background-color: #141414; border-left: 3px solid #00ff00; padding: 8px 12px; border-radius: 0 8px 8px 0; font-size: 13px; color: #e0e0e0; max-width: 85%; }
+        .chat-bubble span { color: #00ff00; font-weight: bold; }
+        .chat-input-container { display: flex; border: 1px solid #00ff00; border-radius: 4px; overflow: hidden; margin-top: auto; }
+        .chat-input { background-color: transparent; border: none; color: #888; padding: 10px; flex: 1; font-size: 12px; }
+        .btn-send { background-color: transparent; border: none; color: #00ff00; padding: 0 15px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="start-overlay">
+    <button class="btn-start" onclick="aktifkanPrank()">KLIK UNTUK LANJUTKAN</button>
+</div>
+
+<div class="phone-container" id="main-prank">
+    <h1>DEVICE ANDA<br>TERKUNCI !!</h1>
+    <div class="warning-text">Data anda akan di hapus dalam 30 menit</div>
+    <div class="access-denied">ACCESS DENIED</div>
+    <div class="timer" id="countdown">28:33</div>
+    <div class="progress-bar-container"><div class="progress-bar"></div></div>
+    <div class="instruction">jika ingin di buka minta PIN nya ke nomer di atas</div>
+    
+    <div class="unlock-section">
+        <button class="btn-unlock" onclick="tryUnlock()">UNLOCK</button>
+        <input type="password" class="pin-input" placeholder="••••" maxlength="6" id="pinField">
+    </div>
+    
+    <div class="chat-header">SECURE_CHAT@HACKER: ~</div>
+    <div class="chat-box">
+        <div class="chat-bubble"><span>Hacker:</span> Kena kn</div>
+        <div class="chat-bubble"><span>Hacker:</span> Kalo mau lepas tebus lh</div>
+        <div class="chat-bubble"><span>Hacker:</span> Tebus 300k</div>
+        <div class="chat-bubble"><span>Hacker:</span> Oi jawab</div>
+        <div class="chat-bubble"><span>Hacker:</span> 150k sini</div>
+    </div>
+    
+    <div class="chat-input-container">
+        <input type="text" class="chat-input" placeholder="silakan ketik negosiasi" disabled>
+        <button class="btn-send">▶</button>
+    </div>
+</div>
+
+<script>
+    // Fungsi untuk memicu Fullscreen Otomatis saat diklik
+    function aktifkanPrank() {
+        let elem = document.documentElement;
+        
+        // Request Fullscreen (Mendukung berbagai browser)
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+        } else if (elem.webkitRequestFullscreen) { /* Safari */
+            elem.webkitRequestFullscreen();
+        } else if (elem.msRequestFullscreen) { /* IE11 */
+            elem.msRequestFullscreen();
+        }
+
+        // Sembunyikan tombol start, munculkan tampilan prank
+        document.getElementById('start-overlay').style.display = 'none';
+        document.getElementById('main-prank').style.display = 'flex';
+        
+        // Jalankan timer
+        mulaiTimer();
+    }
+
+    // Timer Logic
+    let time = (28 * 60) + 33; 
+    function mulaiTimer() {
+        const countdownEl = document.getElementById('countdown');
+        setInterval(() => {
+            let minutes = Math.floor(time / 60);
+            let seconds = time % 60;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            countdownEl.innerHTML = `${minutes}:${seconds}`;
+            if (time > 0) time--;
+        }, 1000);
+    }
+
+    function tryUnlock() {
+        const pin = document.getElementById('pinField').value;
+        if(pin === "") {
+            alert("MASUKKAN PIN TEBUSAN!");
+        } else {
+            alert("PIN SALAH! SISTEM AKAN MEMFORMAT DATA ANDA JIKA SALAH 3 KALI!");
+        }
+    }
+</script>
+
+</body>
+</html>
